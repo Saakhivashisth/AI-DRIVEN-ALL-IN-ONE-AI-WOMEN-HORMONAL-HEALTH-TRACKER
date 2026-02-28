@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { AuthContext } from "../context/AuthContext";
 import AnalysisModal from "../components/AnalysisModal";
 
@@ -10,7 +10,6 @@ const Weekly = () => {
   const [rollupLoading, setRollupLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeModalData, setActiveModalData] = useState(null);
 
@@ -24,7 +23,7 @@ const Weekly = () => {
       if (!user) return;
       try {
         const response = await fetch(
-          `http://localhost:5000/api/analyze/history/${user.id}`,
+          `http://localhost:5000/api/analyze/history/${user.id}`
         );
         if (!response.ok) throw new Error("Failed to fetch history");
         const data = await response.json();
@@ -41,13 +40,10 @@ const Weekly = () => {
   const generateWeeklyRollup = async () => {
     if (!user) return;
     setRollupLoading(true);
-
     try {
       const response = await fetch(
         `http://localhost:5000/api/analyze/weekly/${user.id}`,
-        {
-          method: "POST",
-        },
+        { method: "POST" }
       );
       const data = await response.json();
       if (!response.ok)
@@ -61,93 +57,95 @@ const Weekly = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pt-28 px-6 flex flex-col items-center pb-24 transition-colors duration-300">
+    <div className="relative min-h-screen pt-28 px-6 pb-24 bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 overflow-hidden">
+
+      {/* Floating Pastel Blobs */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        animate={{ y: [0, -20, 0] }}
+        transition={{ repeat: Infinity, duration: 8 }}
+        className="absolute top-20 left-10 w-72 h-72 bg-pink-200 rounded-full blur-3xl opacity-30"
+      />
+      <motion.div
+        animate={{ y: [0, 25, 0] }}
+        transition={{ repeat: Infinity, duration: 10 }}
+        className="absolute bottom-20 right-10 w-80 h-80 bg-purple-200 rounded-full blur-3xl opacity-30"
+      />
+
+      {/* HEADER */}
+      <motion.div
+        initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-4xl mb-8 text-center"
+        transition={{ duration: 0.8 }}
+        className="text-center mb-20 relative z-10"
       >
-        <h1 className="text-4xl font-bold text-purple-700 mb-2">
-          History & Weekly Rollup 📊
+        <h1 className="text-5xl font-extrabold text-pink-500">
+          Your Wellness Journal 🌷
         </h1>
-        <p className="text-gray-600">
-          Review your past days and generate powerful macro-insights over 7-day
-          milestones.
+        <p className="text-slate-500 mt-4 text-lg">
+          Gentle tracking. Smarter insights. Balanced hormones.
         </p>
       </motion.div>
 
-      {error && <div className="text-red-500 mb-4">{error}</div>}
+      {error && <div className="text-red-500 text-center mb-6">{error}</div>}
 
-      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-8">
-        {/* Left Column: Log History List */}
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center justify-between">
-            <span>Your Daily Logs</span>
-            <span className="text-sm bg-pink-100 text-pink-700 px-3 py-1 rounded-full">
-              {logs.length} Days
+      <div className="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-start">
+
+        {/* LEFT SIDE — DAILY LOGS */}
+        <div>
+          <div className="flex justify-between items-center mb-10">
+            <h2 className="text-2xl font-semibold text-slate-700">
+              Daily Logs
+            </h2>
+            <span className="bg-pink-100 text-pink-600 px-4 py-1 rounded-full text-sm font-semibold">
+              {logs.length} Entries
             </span>
-          </h2>
+          </div>
 
           {loading ? (
-            <p className="text-gray-500 animate-pulse mt-4">
-              Loading your history...
-            </p>
+            <p className="text-slate-400 animate-pulse">Loading history...</p>
           ) : logs.length === 0 ? (
-            <div className="bg-white p-8 rounded-2xl shadow-sm text-center border-dashed border-2 border-gray-200">
-              <p className="text-gray-500">
-                You haven't submitted any logs yet!
+            <div className="bg-white/70 backdrop-blur-xl p-10 rounded-3xl shadow text-center">
+              <p className="text-slate-500">
+                No logs yet. Start your wellness journey 🌸
               </p>
             </div>
           ) : (
-            <div className="max-h-[700px] overflow-y-auto pr-2 space-y-4 custom-scrollbar">
+            <div className="grid md:grid-cols-2 gap-8">
               {logs.map((log) => (
                 <motion.div
                   key={log._id}
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-white shadow border border-gray-100 p-5 rounded-2xl flex flex-col gap-3"
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ type: "spring", stiffness: 200 }}
+                  className="bg-white/80 backdrop-blur-lg rounded-3xl p-6 aspect-square flex flex-col justify-between shadow-lg border border-pink-100"
                 >
-                  <div className="flex justify-between items-center border-b pb-2">
-                    <span className="font-bold text-pink-600">
-                      {new Date(log.createdAt).toLocaleDateString(undefined, {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                    <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
-                      {log.conditionLens || "Wellness"}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-sm text-center">
-                    <div className="bg-blue-50 p-2 rounded-lg">
-                      💤 {log.sleepHours || 0}h
+                  <div>
+                    <div className="flex justify-between items-center mb-5">
+                      <span className="font-medium text-pink-500">
+                        {new Date(log.createdAt).toLocaleDateString()}
+                      </span>
+                      <span className="text-xs bg-purple-100 text-purple-600 px-3 py-1 rounded-full">
+                        {log.conditionLens || "Wellness"}
+                      </span>
                     </div>
-                    <div className="bg-orange-50 p-2 rounded-lg">
-                      👣 {log.steps || 0}
-                    </div>
-                    <div
-                      className="bg-purple-50 p-2 rounded-lg truncate"
-                      title={log.mood}
-                    >
-                      {log.mood?.split(" ")[0] || "-"}
+
+                    <div className="space-y-3 text-slate-600">
+                      <p>💤 Sleep: <span className="font-semibold">{log.sleepHours || 0} hrs</span></p>
+                      <p>👣 Steps: <span className="font-semibold">{log.steps || 0}</span></p>
+                      <p>💭 Mood: <span className="font-semibold">{log.mood || "-"}</span></p>
                     </div>
                   </div>
 
-                  {/* Action Link to open Modal */}
                   <button
                     onClick={() => {
                       if (typeof log.aiAnalysis === "object") {
                         handleOpenModal(log.aiAnalysis);
                       } else {
-                        alert(
-                          "Detailed view unavailable for legacy older logs. Please generate a new log.",
-                        );
+                        alert("Detailed view unavailable for older logs.");
                       }
                     }}
-                    className="mt-2 text-sm font-bold text-pink-500 bg-pink-50 py-2 rounded-xl hover:bg-pink-100 transition"
+                    className="mt-6 bg-pink-400 text-white py-2 rounded-xl font-semibold hover:bg-pink-500 transition shadow-md"
                   >
-                    View Full Analysis
+                    View Analysis ✨
                   </button>
                 </motion.div>
               ))}
@@ -155,41 +153,54 @@ const Weekly = () => {
           )}
         </div>
 
-        {/* Right Column: Weekly Rollup Generator */}
-        <div className="flex flex-col gap-6">
-          <div className="bg-gradient-to-br from-purple-600 to-pink-500 rounded-3xl p-8 shadow-xl text-white text-center">
-            <h2 className="text-3xl font-bold mb-3">Weekly AI Rollup 🎯</h2>
-            <p className="text-purple-100 mb-6 font-medium">
-              Ready to see the big picture? Generate a comprehensive insight
-              report based on your last 7 days.
+        {/* RIGHT SIDE — IMAGE + ROLLUP */}
+        <div className="flex flex-col items-center">
+
+          {/* Softer Women Wellness Image */}
+          <motion.img
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.2 }}
+            src="https://images.unsplash.com/photo-1501959915551-4e8d30928317?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fGxpZmVzdHlsZXxlbnwwfHwwfHx8MA%3D%3D"
+            alt="women wellness soft"
+            className="rounded-3xl shadow-xl mb-12 w-full object-cover"
+          />
+
+          {/* Weekly Rollup Card */}
+          <div className="w-full bg-white/80 backdrop-blur-xl rounded-3xl p-10 shadow-xl text-center border border-purple-100">
+            <h2 className="text-2xl font-semibold text-purple-600 mb-4">
+              Weekly AI Rollup 🎀
+            </h2>
+
+            <p className="text-slate-500 mb-8">
+              Discover gentle patterns in your week and build better balance.
             </p>
 
             <button
               onClick={generateWeeklyRollup}
               disabled={rollupLoading || logs.length === 0}
               className={
-                "w-full py-4 rounded-xl font-bold text-lg shadow-lg transition " +
+                "w-full py-4 rounded-xl font-semibold transition " +
                 (rollupLoading || logs.length === 0
-                  ? "bg-white/30 cursor-not-allowed"
-                  : "bg-white text-purple-700 hover:bg-gray-50 hover:scale-[1.02]")
+                  ? "bg-pink-200 text-white cursor-not-allowed"
+                  : "bg-purple-400 text-white hover:bg-purple-500 shadow-md")
               }
             >
               {rollupLoading
-                ? "Synthesizing Week..."
-                : "Generate 7-Day Rollup ✨"}
+                ? "Analyzing Your Week..."
+                : "Generate 7-Day Report ✨"}
             </button>
-
-            {logs.length > 0 && logs.length < 3 && (
-              <p className="text-xs mt-3 text-pink-200">
-                You only have {logs.length} days. A full week gives better
-                insights!
-              </p>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Central Modal Component for both History specific logs and the Weekly rollup */}
+      {/* Bottom Tagline */}
+      <div className="mt-24 text-center text-slate-500 italic text-lg max-w-2xl mx-auto leading-relaxed relative z-10">
+        “It’s not just what you eat, but how much you eat.
+        Balanced portions create balanced hormones.
+        Track mindfully for deeper, smarter insights.”
+      </div>
+
       <AnalysisModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

@@ -24,11 +24,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      setScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -48,7 +44,7 @@ const Navbar = () => {
     ? [
         { name: "Dashboard", path: "/home" },
         { name: "Analyze", path: "/analyze" },
-        { name: "Week Report", path: "/weekly" },
+        { name: "Weekly", path: "/weekly" },
       ]
     : [
         { name: "Home", path: "/" },
@@ -56,71 +52,86 @@ const Navbar = () => {
         { name: "Signup", path: "/signup" },
       ];
 
-  const userAvatar = user?.avatar;
-  const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : "W";
+  const userInitial = user?.name
+    ? user.name.charAt(0).toUpperCase()
+    : "W";
 
   return (
     <nav
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? "bg-white/70 backdrop-blur-lg shadow-sm border-b border-white/20 py-3" : "bg-transparent py-5"}`}
+      className={`fixed top-0 w-full z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-white/60 backdrop-blur-xl shadow-lg border-b border-white/40 py-3"
+          : "bg-transparent py-5"
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-pink-500/30 group-hover:scale-105 transition-transform">
+      {/* Soft floating glow */}
+      <div className="absolute -top-10 left-1/3 w-72 h-72 bg-pink-200 rounded-full blur-3xl opacity-20 pointer-events-none"></div>
+
+      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center relative z-10">
+
+        {/* LOGO */}
+        <Link to="/" className="flex items-center gap-3 group">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-all duration-300">
             <BsStars className="text-xl" />
           </div>
-          <span className="text-xl font-outfit font-extrabold text-slate-800 tracking-tight">
+          <span className="text-xl font-bold tracking-tight text-slate-800">
             Wellness<span className="text-pink-500">AI</span>
           </span>
         </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-2">
-          <div className="flex items-center bg-white/50 backdrop-blur-md rounded-full px-2 py-1 border border-white/60 shadow-sm mr-4">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className={`px-5 py-2 rounded-full text-sm font-bold transition-all duration-300 ${
-                  location.pathname === link.path
-                    ? "bg-white text-pink-600 shadow-sm"
-                    : "text-slate-600 hover:text-pink-500 hover:bg-white/40"
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
+        {/* DESKTOP MENU */}
+        <div className="hidden md:flex items-center space-x-6">
+
+          {/* Links */}
+          <div className="relative flex items-center bg-white/50 backdrop-blur-xl rounded-full px-2 py-1 border border-white/60 shadow-md">
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.path;
+
+              return (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className="relative px-5 py-2 rounded-full text-sm font-semibold transition-all duration-300 text-slate-600 hover:text-pink-500"
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="navActive"
+                      className="absolute inset-0 bg-white rounded-full shadow-sm"
+                      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                    />
+                  )}
+                  <span className={`relative z-10 ${isActive ? "text-pink-600" : ""}`}>
+                    {link.name}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
 
+          {/* USER DROPDOWN */}
           {user && (
-            <div className="relative flex items-center" ref={dropdownRef}>
+            <div className="relative" ref={dropdownRef}>
               <div
-                title={user.name}
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="w-11 h-11 flex items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600 font-outfit font-bold text-lg shadow-sm border-2 border-white cursor-pointer hover:shadow-md transition-all z-50 relative overflow-hidden"
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600 font-bold text-lg shadow-md border border-white cursor-pointer hover:shadow-xl transition-all duration-300"
               >
-                {userAvatar ? (
-                  <span className="text-2xl leading-none">{userAvatar}</span>
-                ) : (
-                  userInitial
-                )}
+                {userInitial}
               </div>
 
-              {/* Profile Dropdown */}
               <AnimatePresence>
                 {dropdownOpen && (
                   <motion.div
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute right-0 top-14 w-56 glass dark:bg-slate-900/90 rounded-2xl shadow-xl overflow-hidden border border-white/60 dark:border-slate-700/50 py-2"
+                    transition={{ duration: 0.25 }}
+                    className="absolute right-0 top-14 w-64 bg-white/80 backdrop-blur-2xl rounded-2xl shadow-2xl border border-white/60 overflow-hidden"
                   >
-                    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 mb-2">
-                      <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">
+                    <div className="px-5 py-4 border-b border-slate-100">
+                      <p className="text-sm font-bold text-slate-800 truncate">
                         {user.name}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-xs text-slate-500 truncate">
                         {user.email}
                       </p>
                     </div>
@@ -130,27 +141,28 @@ const Navbar = () => {
                         setDropdownOpen(false);
                         navigate("/profile");
                       }}
-                      className="w-full text-left flex items-center px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
+                      className="w-full flex items-center px-5 py-3 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition"
                     >
-                      <FiUser className="mr-3 text-lg" /> Account Profile
+                      <FiUser className="mr-3" /> Profile
                     </button>
+
                     <button
                       onClick={() => {
                         setDropdownOpen(false);
                         navigate("/weekly");
                       }}
-                      className="w-full text-left flex items-center px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 hover:text-pink-600 dark:hover:text-pink-400 transition-colors"
+                      className="w-full flex items-center px-5 py-3 text-sm font-medium text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition"
                     >
-                      <FiClock className="mr-3 text-lg" /> History & Reports
+                      <FiClock className="mr-3" /> Reports
                     </button>
 
-                    <div className="border-t border-slate-100 dark:border-slate-800 my-2"></div>
+                    <div className="border-t border-slate-100 my-2"></div>
 
                     <button
                       onClick={handleLogout}
-                      className="w-full px-4 py-2.5 text-left flex items-center text-sm font-semibold text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                      className="w-full flex items-center px-5 py-3 text-sm font-medium text-red-500 hover:bg-red-50 transition"
                     >
-                      <FiLogOut className="mr-3 text-lg" /> Logout
+                      <FiLogOut className="mr-3" /> Logout
                     </button>
                   </motion.div>
                 )}
@@ -159,80 +171,45 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Mobile Icon */}
-        <div className="md:hidden flex items-center space-x-4">
+        {/* MOBILE MENU BUTTON */}
+        <div className="md:hidden">
           <button
-            className="w-10 h-10 rounded-full glass flex items-center justify-center text-slate-700 text-xl border border-white/60"
             onClick={() => setOpen(!open)}
+            className="w-10 h-10 rounded-full bg-white/60 backdrop-blur-xl flex items-center justify-center shadow-md border border-white"
           >
             {open ? <FiX /> : <FiMenu />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* MOBILE DROPDOWN */}
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass dark:bg-slate-900 border-t border-white/40 dark:border-slate-800 overflow-hidden"
+            className="md:hidden bg-white/80 backdrop-blur-xl border-t border-white/60"
           >
-            <div className="px-6 py-6 flex flex-col gap-2">
+            <div className="px-6 py-6 flex flex-col gap-3">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   to={link.path}
                   onClick={() => setOpen(false)}
-                  className={`px-4 py-3 rounded-xl font-bold transition-colors ${
-                    location.pathname === link.path
-                      ? "bg-pink-50 dark:bg-slate-800 text-pink-600 dark:text-pink-400"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800"
-                  }`}
+                  className="px-4 py-3 rounded-xl font-semibold text-slate-600 hover:bg-pink-50 hover:text-pink-600 transition"
                 >
                   {link.name}
                 </Link>
               ))}
 
               {user && (
-                <div className="mt-4 pt-4 border-t border-slate-200/50 dark:border-slate-700/50 flex flex-col gap-2">
-                  <div className="px-4 py-2 mb-2">
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                      {user.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {user.email}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      setOpen(false);
-                      navigate("/profile");
-                    }}
-                    className="flex items-center text-left w-full px-4 py-3 rounded-xl font-bold text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800"
-                  >
-                    <FiUser className="mr-3 text-pink-500 dark:text-pink-400" />{" "}
-                    Profile
-                  </button>
-                  <button
-                    onClick={() => {
-                      setOpen(false);
-                      navigate("/weekly");
-                    }}
-                    className="flex items-center text-left w-full px-4 py-3 rounded-xl font-bold text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800"
-                  >
-                    <FiClock className="mr-3 text-pink-500 dark:text-pink-400" />{" "}
-                    History
-                  </button>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-3 rounded-xl font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 text-left mt-2"
-                  >
-                    <FiLogOut className="mr-3" /> Logout
-                  </button>
-                </div>
+                <button
+                  onClick={handleLogout}
+                  className="px-4 py-3 rounded-xl font-semibold text-red-500 hover:bg-red-50 transition text-left"
+                >
+                  Logout
+                </button>
               )}
             </div>
           </motion.div>

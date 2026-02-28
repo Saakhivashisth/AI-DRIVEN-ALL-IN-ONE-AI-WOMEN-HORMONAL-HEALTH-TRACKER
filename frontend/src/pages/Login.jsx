@@ -8,6 +8,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -17,11 +18,14 @@ const Login = () => {
     setError(null);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      const response = await fetch(
+        "http://localhost:5000/api/auth/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       const data = await response.json();
 
@@ -39,37 +43,51 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-pink-100 via-purple-100 to-pink-200 flex items-center justify-center p-6">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-pink-100 via-purple-100 to-indigo-100 overflow-hidden p-6">
+
+      {/* Soft Pinterest-style Glow Blobs */}
+      <div className="absolute w-80 h-80 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 top-0 left-0 animate-pulse"></div>
+      <div className="absolute w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 bottom-0 right-0 animate-pulse"></div>
+
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="relative z-10 bg-white/80 backdrop-blur-xl border border-white/40 shadow-2xl rounded-3xl p-10 w-full max-w-md"
       >
-        <h2 className="text-3xl font-bold text-center text-pink-600 mb-6">
-          Welcome Back 🌸
+        {/* Heading */}
+        <h2 className="text-4xl font-extrabold text-center bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent mb-2">
+          Welcome Back
         </h2>
 
+        <p className="text-center text-gray-600 text-sm mb-8">
+          Continue your wellness journey 🌸
+        </p>
+
         {error && (
-          <div className="bg-red-100 text-red-600 p-3 rounded-lg text-sm mb-4">
+          <div className="bg-red-100 border border-red-300 text-red-600 p-3 rounded-xl text-sm mb-5">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-5">
+
+          {/* Email */}
           <div>
             <label className="block text-gray-700 font-medium mb-1">
-              Email
+              Email Address
             </label>
             <input
               type="email"
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-pink-400 focus:outline-none transition-all duration-300"
             />
           </div>
+
+          {/* Password */}
           <div>
             <label className="block text-gray-700 font-medium mb-1">
               Password
@@ -77,26 +95,42 @@ const Login = () => {
             <input
               type="password"
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-400"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-pink-400 focus:outline-none transition-all duration-300"
             />
           </div>
 
+          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-3 rounded-lg text-white font-semibold transition ${loading ? "bg-pink-300" : "bg-pink-500 hover:bg-pink-600"}`}
+            className={`w-full py-3 rounded-xl text-white font-semibold text-lg shadow-lg transition-all duration-300 ${
+              loading
+                ? "bg-pink-300 cursor-not-allowed"
+                : "bg-gradient-to-r from-pink-500 to-purple-600 hover:scale-[1.03] hover:shadow-xl"
+            }`}
           >
             {loading ? "Logging in..." : "Login ✨"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-gray-600">
-          Don't have an account?{" "}
-          <Link to="/signup" className="text-purple-600 hover:underline">
-            Sign up
+        {/* Divider */}
+        <div className="flex items-center my-6">
+          <div className="flex-grow h-px bg-gray-300"></div>
+          <span className="px-3 text-sm text-gray-500">or</span>
+          <div className="flex-grow h-px bg-gray-300"></div>
+        </div>
+
+        {/* Signup Link */}
+        <p className="text-center text-gray-600 text-sm">
+          Don’t have an account?{" "}
+          <Link
+            to="/signup"
+            className="font-semibold text-purple-600 hover:text-pink-600 transition"
+          >
+            Create one
           </Link>
         </p>
       </motion.div>
